@@ -103,6 +103,13 @@ function normalizeCardNumber(number) {
   return String(number || "").replace(/\D/g, "");
 }
 
+function effectivePrice(product) {
+  const price = Number(product.price);
+  const rate = Number(product.discountRate || 0);
+  if (rate > 0 && rate <= 90) return Number((price * (1 - rate / 100)).toFixed(2));
+  return price;
+}
+
 function isValidExpiry(expiry) {
   const value = String(expiry || "").trim();
   if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(value)) return false;
@@ -342,7 +349,7 @@ app.get("/api/cart", auth, async (req, res) => {
   const items = cart.items.map(it => {
     const product = req.db.products.find(p => p.id === it.productId);
     if (!product) return null;
-    return { productId: it.productId, quantity: it.quantity, product, lineTotal: product.price * it.quantity };
+    return { productId: it.productId, quantity: it.quantity, product, lineTotal: effectivePrice(product) * it.quantity };
   }).filter(Boolean);
   res.json({ items, total: items.reduce((s, x) => s + x.lineTotal, 0) });
 });
@@ -423,9 +430,10 @@ app.post("/api/orders", auth, async (req, res) => {
     if (!product) return res.status(400).json({ message: "Sepette geçersiz ürün var." });
     if (it.quantity > product.stock) return res.status(400).json({ message: `${product.name} için stok yetersiz.` });
     product.stock -= it.quantity;
-    const lineTotal = product.price * it.quantity;
+    const unitPrice = effectivePrice(product);
+    const lineTotal = unitPrice * it.quantity;
     total += lineTotal;
-    orderItems.push({ productId: product.id, name: product.name, quantity: it.quantity, price: product.price, lineTotal });
+    orderItems.push({ productId: product.id, name: product.name, quantity: it.quantity, price: unitPrice, lineTotal });
   }
 
   const safeCard = cardInfo && paymentMethod === "Kredi/Banka Kartı"

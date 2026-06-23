@@ -103,6 +103,28 @@ function fmt(n) {
   return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
 }
 
+function effectivePrice(p) {
+  const rate = Number(p?.discountRate || 0);
+  const price = Number(p?.price || 0);
+  if (rate > 0 && rate <= 90) return Number((price * (1 - rate / 100)).toFixed(2));
+  return price;
+}
+
+function priceHtml(p, size = 'card') {
+  const rate = Number(p?.discountRate || 0);
+  const discounted = effectivePrice(p);
+  if (rate > 0) {
+    const priceClass = size === 'detail' ? 'detail-price' : 'product-price';
+    return `<div class="${priceClass} price-discounted">
+      <span class="price-current">${fmt(discounted)}</span>
+      <span class="price-old">${fmt(p.price)}</span>
+      <span class="price-badge">%${rate} İndirim</span>
+    </div>`;
+  }
+  const priceClass = size === 'detail' ? 'detail-price' : 'product-price';
+  return `<div class="${priceClass}">${fmt(p.price)}</div>`;
+}
+
 function statusClass(status) {
   return ORDER_STATUS_CSS[status] || 'status-default';
 }
@@ -204,7 +226,7 @@ function renderProducts() {
       <div class="product-card-body">
         <div class="product-name">${p.name}</div>
         <div class="product-desc">${p.description}</div>
-        <div class="product-price">${fmt(p.price)}</div>
+        ${priceHtml(p)}
         <div class="product-actions">
           <button class="btn btn-outline btn-sm" data-detail="${p.id}">Detay</button>
           <button class="btn btn-primary btn-sm" data-add="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>
@@ -237,7 +259,7 @@ function openDetailModal(productId) {
         <span class="cat-badge" style="position:static;display:inline-block;margin-bottom:8px;">${p.category}</span>
         <h3>${p.name}</h3>
         <p style="color:var(--muted);font-size:.9rem;">${p.description}</p>
-        <div class="detail-price">${fmt(p.price)}</div>
+        ${priceHtml(p, 'detail')}
         <div class="detail-stock">${stockInfo}</div>
         <div style="display:flex;gap:10px;margin-top:auto;">
           <button class="btn btn-primary w-full" data-add="${p.id}" ${p.stock <= 0 ? 'disabled' : ''}>
@@ -291,12 +313,17 @@ function renderCart() {
     return;
   }
 
-  el.cartItems.innerHTML = S.cart.items.map(it => `
+  el.cartItems.innerHTML = S.cart.items.map(it => {
+    const unit = effectivePrice(it.product);
+    const unitLabel = Number(it.product.discountRate || 0) > 0
+      ? `<span class="price-old" style="font-size:.78rem;">${fmt(it.product.price)}</span> ${fmt(unit)} / adet`
+      : `${fmt(unit)} / adet`;
+    return `
     <div class="cart-item">
       <img src="${it.product.image || ''}" alt="${it.product.name}" />
       <div class="cart-item-info">
         <div class="cart-item-name">${it.product.name}</div>
-        <div class="cart-item-price">${fmt(it.product.price)} / adet</div>
+        <div class="cart-item-price">${unitLabel}</div>
         <div class="cart-qty-row">
           <button class="qty-btn" data-qty-minus="${it.productId}">−</button>
           <span class="qty-value">${it.quantity}</span>
@@ -305,8 +332,8 @@ function renderCart() {
         </div>
         <div style="font-size:.85rem;font-weight:700;color:var(--primary);margin-top:4px;">${fmt(it.lineTotal)}</div>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 
   el.cartTotal.textContent = fmt(S.cart.total);
 }
@@ -826,7 +853,7 @@ co.next2.addEventListener('click', () => {
   // Build summary
   const payMethod = document.querySelector('input[name="payment"]:checked').value;
   const items = S.cart.items;
-  const total = items.reduce((s, i) => s + (i.product.price * i.quantity), 0);
+  const total = items.reduce((s, i) => s + effectivePrice(i.product) * i.quantity, 0);
   const lastFour = co.cardNumber.value.replace(/\s/g, '').slice(-4);
   co.summary.innerHTML = `
     <div class="sum-section">
@@ -845,7 +872,7 @@ co.next2.addEventListener('click', () => {
     <div class="sum-section">
       <div class="sum-label">Sipariş İçeriği</div>
       <ul class="sum-items">
-        ${items.map(i => `<li><span>${i.product.name} × ${i.quantity}</span><span>${fmt(i.product.price * i.quantity)}</span></li>`).join('')}
+        ${items.map(i => `<li><span>${i.product.name} × ${i.quantity}</span><span>${fmt(effectivePrice(i.product) * i.quantity)}</span></li>`).join('')}
       </ul>
       <div class="sum-total"><span>Toplam</span><span>${fmt(total)}</span></div>
     </div>`;
