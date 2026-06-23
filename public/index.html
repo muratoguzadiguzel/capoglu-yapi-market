@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Çapoğlu Yapı Market</title>
+  <meta name="description" content="Çapoğlu Yapı Market — el aletleri, elektrikli aletler, boya, hırdavat, bahçe ve tesisat ürünleri." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+<!-- ═══════════════════ NAVBAR ═══════════════════ -->
+<header class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <div class="logo-badge">ÇAP</div>
+      <div class="logo-text">
+        <span class="logo-main">Çapoğlu Yapı Market</span>
+      </div>
+    </a>
+
+    <div class="search-bar">
+      <input id="search-input" type="search" placeholder="" autocomplete="off" />
+    </div>
+
+    <div class="nav-right">
+      <button id="cart-btn" class="nav-icon-btn" title="Sepet">
+        Sepet
+        <span id="cart-badge" class="badge hidden">0</span>
+      </button>
+      <div id="auth-zone">
+        <button id="open-auth" class="nav-icon-btn">Giriş Yap</button>
+      </div>
+    </div>
+  </div>
+
+</header>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-tag">Tokat'ın güvenilir yapı markası</p>
+    <h2>Kaliteli Yapı Malzemeleri<br />Uygun Fiyatlarla</h2>
+    <p class="hero-sub">El aletleri, elektrikli aletler, boya, hırdavat, bahçe ve tesisat — tek çatı altında.</p>
+    <button class="btn btn-hero" onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">
+      Alışverişe Başla →
+    </button>
+  </div>
+</section>
+
+<!-- ═══════════════════ CAMPAIGN SLIDER ═══════════════════ -->
+<section class="campaign-wrap">
+  <div class="campaign-head">
+    <h3>Kampanyalı Ürünler</h3>
+  </div>
+  <div class="campaign-slider" id="campaign-slider">
+    <button class="campaign-nav" id="campaign-prev" type="button">‹</button>
+    <div class="campaign-track" id="campaign-track"></div>
+    <button class="campaign-nav" id="campaign-next" type="button">›</button>
+  </div>
+</section>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<main class="main-wrap" id="products-section">
+  <div class="section-header">
+    <h2 id="section-title">Tüm Ürünler</h2>
+    <div class="section-tools">
+      <select id="product-category-filter" class="mini-control">
+        <option value="all">Tüm Kategoriler</option>
+      </select>
+      <select id="product-sort-filter" class="mini-control">
+        <option value="">Varsayılan</option>
+        <option value="price_asc">Fiyat Artan</option>
+        <option value="price_desc">Fiyat Azalan</option>
+        <option value="name_asc">A'dan Z'ye</option>
+        <option value="name_desc">Z'den A'ya</option>
+      </select>
+      <span id="product-count" class="muted-label"></span>
+    </div>
+  </div>
+  <div id="products" class="product-grid"></div>
+</main>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-about">
+      <strong>Hakkımızda</strong>
+      <p>Çapoğlu Yapı Market olarak kaliteli ürünleri uygun fiyatlarla sunuyor, yapı ve tadilat ihtiyaçlarınızda güvenilir alışveriş deneyimi sağlıyoruz.</p>
+    </div>
+    <div>
+      <strong>Kategoriler</strong>
+      <ul id="footer-cats" class="footer-list"></ul>
+    </div>
+    <div>
+      <strong>Adres</strong>
+      <ul class="footer-list">
+        <li>Celal Mahallesi, Cumhuriyet Caddesi, No:34/C, 60300 Turhal/Tokat</li>
+      </ul>
+    </div>
+    <div>
+      <strong>İletişim</strong>
+      <ul class="footer-list">
+        <li>0356 000 00 00</li>
+        <li>info@capoglu.com</li>
+        <li>Pazartesi - Cumartesi: 08:00 - 18:00</li>
+        <li>Pazar: Kapalı</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="year"></span> Çapoğlu Yapı Market. Tüm hakları saklıdır.</span>
+  </div>
+</footer>
+
+<!-- ═══════════════════ CART PANEL ═══════════════════ -->
+<div id="cart-overlay" class="overlay hidden"></div>
+<aside id="cart-panel" class="side-panel">
+  <div class="panel-head">
+    <h3>Sepetim</h3>
+    <button id="close-cart" class="icon-btn">X</button>
+  </div>
+  <div id="cart-items" class="cart-body"></div>
+  <div class="panel-foot">
+    <div class="cart-total-row">
+      <span>Toplam</span>
+      <strong id="cart-total">0,00 TL</strong>
+    </div>
+    <button id="create-order" class="btn btn-primary w-full">Siparişi Tamamla</button>
+  </div>
+</aside>
+
+<!-- ═══════════════════ PRODUCT DETAIL MODAL ═══════════════════ -->
+<dialog id="detail-modal" class="modal-wide">
+  <button class="modal-close" id="close-detail">X</button>
+  <div id="detail-content"></div>
+</dialog>
+
+<!-- ═══════════════════ CHECKOUT MODAL ═══════════════════ -->
+<dialog id="checkout-modal" class="modal-checkout">
+  <button class="modal-close" id="close-checkout">X</button>
+
+  <!-- Adım göstergesi -->
+  <div class="checkout-steps">
+    <div class="cs-step active" id="cs-ind-1"><span class="cs-num">1</span> Adres</div>
+    <div class="cs-line"></div>
+    <div class="cs-step" id="cs-ind-2"><span class="cs-num">2</span> Ödeme</div>
+    <div class="cs-line"></div>
+    <div class="cs-step" id="cs-ind-3"><span class="cs-num">3</span> Özet</div>
+  </div>
+
+  <!-- Adım 1: Teslimat adresi -->
+  <div id="cs-step-1" class="cs-body">
+    <h3>Teslimat Adresi</h3>
+    <div class="modal-form">
+      <div class="field-row">
+        <div class="field">
+          <label>Ad Soyad</label>
+          <input id="addr-name" type="text" placeholder="" />
+        </div>
+        <div class="field">
+          <label>Telefon</label>
+          <input id="addr-phone" type="tel" placeholder="" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Şehir</label>
+          <input id="addr-city" type="text" placeholder="" />
+        </div>
+        <div class="field">
+          <label>İlçe</label>
+          <input id="addr-district" type="text" placeholder="" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Adres Detayı</label>
+        <textarea id="addr-line" rows="3" placeholder=""></textarea>
+      </div>
+      <div class="field">
+        <label>Adres Başlığı</label>
+        <input id="addr-title" type="text" placeholder="" />
+      </div>
+    </div>
+    <p id="checkout-error-step-1" class="form-msg error hidden"></p>
+    <div class="checkout-nav">
+      <span></span>
+      <button class="btn btn-primary" id="cs-next-1">Devam Et →</button>
+    </div>
+  </div>
+
+  <!-- Adım 2: Ödeme -->
+  <div id="cs-step-2" class="cs-body hidden">
+    <h3>Ödeme Yöntemi</h3>
+    <div class="payment-methods">
+      <label class="pay-option">
+        <input type="radio" name="payment" value="Kapıda Ödeme" id="pay-cod" checked />
+        <div class="pay-card">
+          <div>
+            <strong>Kapıda Ödeme</strong>
+            <p>Ürün teslim edildiğinde nakit veya kart ile ödeyin.</p>
+          </div>
+        </div>
+      </label>
+      <label class="pay-option">
+        <input type="radio" name="payment" value="Kredi/Banka Kartı" id="pay-card" />
+        <div class="pay-card">
+          <div>
+            <strong>Kredi / Banka Kartı</strong>
+            <p>Güvenli ödeme altyapısı ile anında ödeyin.</p>
+          </div>
+        </div>
+      </label>
+    </div>
+
+    <!-- Kart bilgileri (kart seçilince görünür) -->
+    <div id="card-fields" class="card-fields hidden">
+      <div class="field">
+        <label>Kart Numarası</label>
+        <input id="card-number" type="text" placeholder="" maxlength="19" inputmode="numeric" />
+      </div>
+      <div class="field">
+        <label>Kart Üzerindeki Ad</label>
+        <input id="card-holder" type="text" placeholder="" style="text-transform:uppercase;" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Son Kullanma Tarihi</label>
+          <input id="card-expiry" type="text" placeholder="" maxlength="5" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label>CVV</label>
+          <input id="card-cvv" type="password" placeholder="" maxlength="3" inputmode="numeric" />
+        </div>
+      </div>
+    </div>
+    <p id="checkout-error-step-2" class="form-msg error hidden"></p>
+
+    <div class="checkout-nav">
+      <button class="btn btn-outline" id="cs-back-2">← Geri</button>
+      <button class="btn btn-primary" id="cs-next-2">Devam Et →</button>
+    </div>
+  </div>
+
+  <!-- Adım 3: Özet ve onay -->
+  <div id="cs-step-3" class="cs-body hidden">
+    <h3>Sipariş Özeti</h3>
+    <div id="cs-summary"></div>
+    <p id="checkout-error" class="form-msg hidden" style="color:var(--danger);"></p>
+    <div class="checkout-nav">
+      <button class="btn btn-outline" id="cs-back-3">← Geri</button>
+      <button class="btn btn-primary" id="cs-confirm" style="min-width:180px;">Siparişi Onayla</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ═══════════════════ AUTH MODAL ═══════════════════ -->
+<dialog id="auth-modal">
+  <button class="modal-close" id="close-auth">X</button>
+  <div class="auth-tabs-wrap">
+    <button class="auth-tab active" id="tab-login">Giriş Yap</button>
+    <button class="auth-tab" id="tab-register">Kayıt Ol</button>
+  </div>
+  <form id="auth-form" class="modal-form" novalidate>
+    <div id="name-field" class="field hidden">
+      <label>Ad Soyad</label>
+      <input id="auth-name" type="text" placeholder="" />
+    </div>
+    <div class="field">
+      <label id="auth-email-label">Kullanıcı Adı</label>
+      <input id="auth-email" type="text" placeholder="" required autocomplete="username" />
+    </div>
+    <div id="register-email-field" class="field hidden">
+      <label>E-posta</label>
+      <input id="auth-register-email" type="email" placeholder="" autocomplete="email" />
+    </div>
+    <div class="field">
+      <label>Şifre</label>
+      <input id="auth-password" type="password" placeholder="" required />
+    </div>
+    <p id="auth-msg" class="form-msg error hidden"></p>
+    <button id="auth-submit" class="btn btn-primary w-full" type="submit">Giriş Yap</button>
+  </form>
+</dialog>
+
+<!-- ═══════════════════ ORDERS MODAL ═══════════════════ -->
+<dialog id="orders-modal">
+  <button class="modal-close" id="close-orders">X</button>
+  <h3>Sipariş Geçmişim</h3>
+  <div id="orders-list"></div>
+</dialog>
+
+<!-- ═══════════════════ PROFILE MODAL ═══════════════════ -->
+<dialog id="profile-modal">
+  <button class="modal-close" id="close-profile">X</button>
+  <h3>Profil Ayarları</h3>
+  <form id="profile-form" class="modal-form" novalidate>
+    <div class="field">
+      <label>Ad Soyad</label>
+      <input id="profile-name" type="text" required />
+    </div>
+    <div class="field">
+      <label>E-posta</label>
+      <input id="profile-email" type="email" required autocomplete="email" />
+    </div>
+    <hr />
+    <p class="muted-label">Şifre Değiştir</p>
+    <div class="field">
+      <label>Mevcut Şifre</label>
+      <input id="profile-old-pw" type="password" placeholder="" />
+    </div>
+    <div class="field">
+      <label>Yeni Şifre</label>
+      <input id="profile-new-pw" type="password" placeholder="" />
+    </div>
+    <button class="btn btn-primary w-full" type="submit">Kaydet</button>
+    <p id="profile-msg" class="form-msg"></p>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

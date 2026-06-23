@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Paneli — Çapoğlu Yapı Market</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+
+<!-- ══════════════════════ SIDEBAR ══════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="sb-badge">ÇAP</div>
+    <div class="sb-title">Admin Paneli</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-item active" data-tab="dashboard">Gösterge Paneli</button>
+    <button class="nav-item" data-tab="products">Ürünler</button>
+    <button class="nav-item" data-tab="orders">Siparişler</button>
+    <button class="nav-item" data-tab="users">Üyeler</button>
+  </nav>
+
+  <div class="sidebar-foot">
+    <a href="/" class="nav-item">Mağazaya Git</a>
+    <button class="nav-item danger" id="sidebar-logout">Çıkış</button>
+  </div>
+</aside>
+
+<!-- ══════════════════════ MAIN ══════════════════════ -->
+<div class="admin-main">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <button class="menu-toggle" id="menu-toggle">Menü</button>
+    <h1 id="page-title">Gösterge Paneli</h1>
+    <div id="admin-user-info" class="user-info"></div>
+  </header>
+
+  <!-- ────── LOGIN WALL ────── -->
+  <section id="login-wall" class="login-wall">
+    <div class="login-card">
+      <div class="sb-badge" style="font-size:1.2rem;padding:8px 14px;margin-bottom:18px;">ÇAP</div>
+      <h2>Admin Girişi</h2>
+      <form id="login-form" class="login-form">
+        <div class="field">
+          <label>Kullanıcı Adı</label>
+          <input id="login-email" type="text" placeholder="" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label>Şifre</label>
+          <input id="login-password" type="password" placeholder="" required />
+        </div>
+        <button class="btn btn-primary w-full" type="submit">Giriş Yap</button>
+        <p id="login-error" class="msg error hidden"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ────── PANEL CONTENT ────── -->
+  <div id="panel-content" class="panel-content hidden">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <section id="tab-dashboard" class="tab-section">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-value" id="stat-products">—</div>
+            <div class="stat-label">Toplam Ürün</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-value" id="stat-orders">—</div>
+            <div class="stat-label">Toplam Sipariş</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-value" id="stat-users">—</div>
+            <div class="stat-label">Kayıtlı Üye</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-value" id="stat-revenue">—</div>
+            <div class="stat-label">Toplam Ciro</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-value" id="stat-pending">—</div>
+            <div class="stat-label">Bekleyen Sipariş</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <div class="stat-value" id="stat-lowstock">—</div>
+            <div class="stat-label">Düşük Stok</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card" style="margin-top:24px;">
+        <h3>Son Siparişler</h3>
+        <div id="dash-recent-orders"></div>
+      </div>
+    </section>
+
+    <!-- ═══ PRODUCTS ═══ -->
+    <section id="tab-products" class="tab-section hidden">
+      <div class="two-col">
+        <!-- Product Form -->
+        <div class="section-card">
+          <h3 id="product-form-title">Yeni Ürün Ekle</h3>
+          <form id="product-form" novalidate class="admin-form">
+            <input id="pf-id" type="hidden" />
+            <div class="field">
+              <label>Ürün Adı</label>
+              <input id="pf-name" placeholder="" required />
+            </div>
+            <div class="field">
+              <label>Açıklama</label>
+              <textarea id="pf-description" rows="3" placeholder="" required></textarea>
+            </div>
+            <div class="field">
+              <label>Kategori</label>
+              <select id="pf-category" required></select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Fiyat (TL)</label>
+                <input id="pf-price" type="number" min="1" placeholder="" required />
+              </div>
+              <div class="field">
+                <label>Stok</label>
+                <input id="pf-stock" type="number" min="0" placeholder="" required />
+              </div>
+            </div>
+            <div class="field">
+              <label>Kampanya Oranı (%)</label>
+              <input id="pf-discount-rate" type="number" min="0" max="90" step="1" placeholder="0" />
+            </div>
+            <div class="field">
+              <label>Görsel URL</label>
+              <input id="pf-image" placeholder="" />
+              <div id="pf-image-preview" class="image-preview hidden"></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="pf-submit">Ürünü Kaydet</button>
+              <button class="btn btn-outline" type="button" id="pf-reset">Temizle</button>
+            </div>
+            <p id="pf-msg" class="msg hidden"></p>
+          </form>
+          <hr />
+          <h3>Kategori Yönetimi</h3>
+          <form id="category-form" class="admin-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label>Yeni Kategori</label>
+                <input id="cat-name" type="text" placeholder="" />
+              </div>
+              <div class="field" style="align-self:end;">
+                <button class="btn btn-primary w-full" type="submit">Kategori Ekle</button>
+              </div>
+            </div>
+            <p id="cat-msg" class="msg hidden"></p>
+          </form>
+          <div id="admin-category-list" class="category-list"></div>
+        </div>
+
+        <!-- Product List -->
+        <div class="section-card">
+          <div class="list-header">
+            <h3>Ürün Listesi</h3>
+            <input id="product-search" type="search" placeholder="" class="mini-search" />
+          </div>
+          <div id="admin-product-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ ORDERS ═══ -->
+    <section id="tab-orders" class="tab-section hidden">
+      <div class="section-card">
+        <div class="list-header">
+          <h3>Tüm Siparişler</h3>
+          <select id="order-filter" class="mini-search">
+            <option value="all">Tümü</option>
+            <option value="Hazırlanıyor">Hazırlanıyor</option>
+            <option value="Kargoya Verildi">Kargoya Verildi</option>
+            <option value="Teslim Edildi">Teslim Edildi</option>
+            <option value="İptal Edildi">İptal Edildi</option>
+          </select>
+        </div>
+        <div id="admin-order-list"></div>
+      </div>
+    </section>
+
+    <!-- ═══ USERS ═══ -->
+    <section id="tab-users" class="tab-section hidden">
+      <div class="section-card">
+        <div class="list-header">
+          <h3>Üye Listesi</h3>
+          <input id="user-search" type="search" placeholder="" class="mini-search" />
+        </div>
+        <div id="admin-user-list"></div>
+      </div>
+    </section>
+
+  </div><!-- /panel-content -->
+</div><!-- /admin-main -->
+
+<!-- ═══ EDIT USER MODAL ═══ -->
+<dialog id="edit-user-modal">
+  <button class="modal-close" id="close-edit-user">X</button>
+  <h3>Üye Düzenle</h3>
+  <form id="edit-user-form" class="admin-form" novalidate>
+    <input id="eu-id" type="hidden" />
+    <div class="field">
+      <label>Ad Soyad</label>
+      <input id="eu-name" required />
+    </div>
+    <div class="field">
+      <label>Kullanıcı Adı</label>
+      <input id="eu-username" type="text" />
+    </div>
+    <div class="field">
+      <label>E-posta</label>
+      <input id="eu-contact-email" type="email" />
+    </div>
+    <div class="field">
+      <label>Şifre</label>
+      <div style="position:relative;">
+        <input id="eu-password" type="password" style="padding-right:40px;width:100%;" />
+        <button type="button" id="eu-pw-toggle" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;color:#64748b;" title="Şifreyi göster/gizle">G</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Rol</label>
+      <select id="eu-role">
+        <option value="customer">Müşteri</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <button class="btn btn-primary w-full" type="submit">Kaydet</button>
+    <p id="eu-msg" class="msg hidden"></p>
+  </form>
+</dialog>
+
+<script src="/admin.js"></script>
+</body>
+</html>
